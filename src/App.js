@@ -5,6 +5,7 @@ import IndiaSquadSelector from './components/IndiaSquadSelector';
 import SLSlotSelector from './components/SLSlotSelector';
 import ResultsDisplay from './components/ResultsDisplay';
 import CPVDetails from './components/CPVDetails';
+import PPVDataDisplay from './components/PPVDataDisplay';
 import { loadCSV } from './utils/csvLoader';
 import { calculateSquadSelection } from './utils/squadCalculations';
 import './App.css';
@@ -80,6 +81,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [calculating, setCalculating] = useState(false);
   const [showCPVDetails, setShowCPVDetails] = useState(false);
+  const [showPPVData, setShowPPVData] = useState(false);
   const [selectedPlayers, setSelectedPlayers] = useState(() => {
     const saved = localStorage.getItem('selectedPlayers');
     return saved ? JSON.parse(saved) : {};
@@ -280,12 +282,26 @@ function App() {
   // Toggle CPV Details view
   const handleViewCPV = () => {
     setShowCPVDetails(true);
+    setShowPPVData(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToSquad = () => {
     setShowCPVDetails(false);
+    setShowPPVData(false);
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+
+  // Toggle PPV Data view
+  const handleViewPPVData = () => {
+    setShowPPVData(true);
+    setShowCPVDetails(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackFromPPVData = () => {
+    setShowPPVData(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Reset all selections
@@ -354,9 +370,15 @@ function App() {
       <Header />
       
       <div className="container mx-auto px-4 py-8">
-        {!showCPVDetails ? (
+        {!showCPVDetails && !showPPVData ? (
           <>
-            <div className="flex justify-end mb-4">
+            <div className="flex justify-between items-center mb-4">
+              <button
+                onClick={handleViewPPVData}
+                className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-semibold rounded-lg hover:from-purple-700 hover:to-purple-800 transition-all shadow-md"
+              >
+                📊 View PPV Data
+              </button>
               <button
                 onClick={handleReset}
                 className="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors shadow-md"
@@ -416,9 +438,11 @@ function App() {
               />
             )}
           </>
-        ) : (
+        ) : showCPVDetails ? (
           <CPVDetails results={results} onBack={handleBackToSquad} />
-        )}
+        ) : showPPVData ? (
+          <PPVDataDisplay data={data} onBack={handleBackFromPPVData} />
+        ) : null}
       </div>
 
       <footer className="bg-primary-800 text-white py-4 mt-12">
